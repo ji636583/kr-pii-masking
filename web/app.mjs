@@ -6,6 +6,9 @@ const result = document.querySelector('#masked-document');
 const status = document.querySelector('#result-status');
 const submit = form.querySelector('button[type="submit"]');
 const loadExample = document.querySelector('#load-example');
+const clearInput = document.querySelector('#clear-input');
+const sourceLength = document.querySelector('#source-length');
+const numberFormat = new Intl.NumberFormat('ko-KR');
 
 const example = `프로젝트 제안요청서 (합성 예시)
 
@@ -37,7 +40,14 @@ function renderMasking() {
     : '규칙이 찾은 항목이 없습니다.';
 }
 
+function updateEditor() {
+  const length = source.value.length;
+  sourceLength.textContent = numberFormat.format(length) + ' / ' + numberFormat.format(source.maxLength);
+  clearInput.disabled = length === 0;
+}
+
 function resetPreview() {
+  updateEditor();
   const hasText = source.value.trim().length > 0;
   const placeholder = document.createElement('p');
   placeholder.className = 'empty-state';
@@ -52,12 +62,18 @@ function resetPreview() {
 
 function showExample() {
   source.value = example;
+  updateEditor();
   submit.disabled = false;
   renderMasking();
 }
 
 source.addEventListener('input', resetPreview);
 loadExample.addEventListener('click', showExample);
+clearInput.addEventListener('click', () => {
+  source.value = '';
+  resetPreview();
+  source.focus();
+});
 loadExample.disabled = false;
 
 if (source.value) {
