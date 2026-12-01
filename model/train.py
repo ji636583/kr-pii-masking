@@ -6,15 +6,12 @@ import json
 
 import torch
 from torch import nn
-from transformers import AutoModel, AutoTokenizer
 
+from .encoder import BATCH_SIZE, MODEL_ID, MODEL_REVISION, encode_texts, load_backbone
 from .fixtures import Sample, make_splits, split_metadata
 from .metrics import TAGS, decode, evaluate, token_labels
 
-MODEL_ID = "klue/roberta-base"
-MODEL_REVISION = "02f94ba5e3fcb7e2a58a390b8639b0fac974a8da"
 DATA_SEED = 5090
-BATCH_SIZE = 16
 
 
 @dataclass
@@ -26,28 +23,14 @@ class EncodedSplit:
 
 
 def encode(rows: list[Sample], tokenizer, encoder) -> EncodedSplit:
-    inputs = tokenizer(
-        [row.text for row in rows],
-        padding=True,
-        return_offsets_mapping=True,
-        return_tensors="pt",
-    )
-    offsets = [
-        [tuple(offset) for offset in document]
-        for document in inputs.pop("offset_mapping").tolist()
-    ]
+    features, offsets = encode_texts([row.text for row in rows], tokenizer, encoder)
     alignments = [
         token_labels(row.gold, positions)
         for row, positions in zip(rows, offsets, strict=True)
     ]
     labels, unaligned = zip(*alignments, strict=True)
 
-    features = []
-    with torch.no_grad():
-        for start in range(0, len(rows), BATCH_SIZE):
-            batch = {key: value[start:start + BATCH_SIZE] for key, value in inputs.items()}
-            features.append(encoder(**batch).last_hidden_state)
-    return EncodedSplit(torch.cat(features), torch.tensor(labels), offsets, sum(unaligned))
+    return EncodedSplit(features, torch.tensor(labels), offsets, sum(unaligned))
 
 
 def fit_head(train: EncodedSplit, hidden_size: int, epochs: int, seed: int):
@@ -92,10 +75,7 @@ def main():
     splits = make_splits(DATA_SEED)
     rows = {name: splits[name][:args.limit_per_split] for name in ("train", "validation")}
 
-    tokenizer = AutoTokenizer.from_pretrained(MODEL_ID, revision=MODEL_REVISION, use_fast=True)
-    encoder = AutoModel.from_pretrained(
-        MODEL_ID, revision=MODEL_REVISION, use_safetensors=True, add_pooling_layer=False,
-    ).eval().requires_grad_(False)
+    tokenizer, encoder = load_backbone()
     train = encode(rows["train"], tokenizer, encoder)
     validation = encode(rows["validation"], tokenizer, encoder)
     head, epoch_losses = fit_head(train, encoder.config.hidden_size, args.epochs, args.seed)
