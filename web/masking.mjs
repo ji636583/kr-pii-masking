@@ -10,8 +10,8 @@ export const labels = {
   RRN: '주민등록번호',
 };
 
-export function maskDocument(text) {
-  const matches = rules.flatMap(({ type, pattern }) =>
+export function maskDocument(text, { types = Object.keys(labels) } = {}) {
+  const matches = rules.filter(({ type }) => types.includes(type)).flatMap(({ type, pattern }) =>
     Array.from(text.matchAll(pattern), (match) => {
       const name = type === 'PERSON' ? match[2] : null;
       const start = match.index + (name ? match[1].length : 0);

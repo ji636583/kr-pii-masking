@@ -8,6 +8,7 @@ const submit = form.querySelector('button[type="submit"]');
 const loadExample = document.querySelector('#load-example');
 const clearInput = document.querySelector('#clear-input');
 const sourceLength = document.querySelector('#source-length');
+const typeOptions = document.querySelector('#type-options');
 const numberFormat = new Intl.NumberFormat('ko-KR');
 
 const example = `프로젝트 제안요청서 (합성 예시)
@@ -19,8 +20,13 @@ const example = `프로젝트 제안요청서 (합성 예시)
 
 요청 내용: 대출 현황 조회 및 월별 통계 화면 구축`;
 
+function selectedTypes() {
+  return Array.from(typeOptions.querySelectorAll('input:checked'), (option) => option.value);
+}
+
 function renderMasking() {
-  const { segments, counts } = maskDocument(source.value);
+  const types = selectedTypes();
+  const { segments, counts } = maskDocument(source.value, { types });
   const total = Object.values(counts).reduce((sum, count) => sum + count, 0);
 
   result.replaceChildren(...segments.map(({ text, type }) => {
@@ -31,8 +37,8 @@ function renderMasking() {
     return tag;
   }));
 
-  const breakdown = Object.entries(counts)
-    .map(([type, count]) => `${labels[type]} ${count}건`)
+  const breakdown = types
+    .map((type) => `${labels[type]} ${counts[type]}건`)
     .join(' · ');
 
   status.textContent = total
@@ -49,25 +55,31 @@ function updateEditor() {
 function resetPreview() {
   updateEditor();
   const hasText = source.value.trim().length > 0;
+  const hasTypes = selectedTypes().length > 0;
   const placeholder = document.createElement('p');
   placeholder.className = 'empty-state';
-  placeholder.textContent = hasText
-    ? '마스킹을 실행하면 결과가 여기에 표시됩니다.'
-    : '문서를 입력하면 마스킹할 수 있습니다.';
+  if (!hasText) {
+    placeholder.textContent = '문서를 입력하면 마스킹할 수 있습니다.';
+  } else if (!hasTypes) {
+    placeholder.textContent = '마스킹할 항목을 하나 이상 선택하세요.';
+  } else {
+    placeholder.textContent = '마스킹을 실행하면 결과가 여기에 표시됩니다.';
+  }
 
   result.replaceChildren(placeholder);
   status.textContent = '실행 전';
-  submit.disabled = !hasText;
+  submit.disabled = !hasText || !hasTypes;
 }
 
 function showExample() {
   source.value = example;
-  updateEditor();
-  submit.disabled = false;
-  renderMasking();
+  resetPreview();
+  if (!submit.disabled) renderMasking();
 }
 
 source.addEventListener('input', resetPreview);
+typeOptions.addEventListener('change', resetPreview);
+typeOptions.disabled = false;
 loadExample.addEventListener('click', showExample);
 clearInput.addEventListener('click', () => {
   source.value = '';

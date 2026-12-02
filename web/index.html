@@ -40,6 +40,12 @@
           autocomplete="off" maxlength="20000" required placeholder="문서 내용을 입력하세요."></textarea>
         <div class="panel-footer input-actions">
           <p class="source-length" id="source-length">0 / 20,000</p>
+          <fieldset class="mask-options" id="type-options" disabled>
+            <legend>마스킹 항목</legend>
+            <label><input type="checkbox" value="PERSON" checked> 이름</label>
+            <label><input type="checkbox" value="PHONE" checked> 전화번호</label>
+            <label><input type="checkbox" value="RRN" checked> 주민등록번호</label>
+          </fieldset>
           <div class="editor-buttons">
             <button class="button button-secondary" type="button" id="load-example" disabled>합성 예시 불러오기</button>
             <button class="button button-secondary" type="button" id="clear-input" disabled>지우기</button>
