@@ -3,10 +3,12 @@
 import argparse
 from dataclasses import dataclass
 import json
+from pathlib import Path
 
 import torch
 from torch import nn
 
+from .checkpoint import save_head
 from .encoder import BATCH_SIZE, MODEL_ID, MODEL_REVISION, encode_texts, load_backbone
 from .fixtures import Sample, make_splits, split_metadata
 from .metrics import TAGS, decode, evaluate, token_labels
@@ -68,7 +70,10 @@ def main():
     parser.add_argument("--seed", type=int, default=5090)
     parser.add_argument("--threads", type=positive_int, default=4)
     parser.add_argument("--limit-per-split", type=positive_int)
+    parser.add_argument("--head-output", type=Path, help="새 safetensors 분류기 파일 경로")
     args = parser.parse_args()
+    if args.head_output and args.head_output.exists():
+        parser.error(f"이미 파일이 있습니다: {args.head_output}")
 
     torch.set_num_threads(args.threads)
     torch.manual_seed(args.seed)
@@ -86,6 +91,12 @@ def main():
         decode(ids, offsets)
         for ids, offsets in zip(predictions, validation.offsets, strict=True)
     ]
+
+    if args.head_output:
+        try:
+            save_head(head, args.head_output)
+        except OSError as error:
+            parser.exit(1, f"분류기 저장 실패: {error}\n")
 
     print(json.dumps({
         "model": MODEL_ID,

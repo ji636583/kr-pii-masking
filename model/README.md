@@ -5,3 +5,11 @@
     python -m model.train
 
 KLUE-RoBERTa Base의 모델 리비전과 토크나이저는 model/encoder.py에 고정돼 있습니다. 인코더는 CPU에서 동결한 상태로 실행합니다.
+
+## 분류기 저장
+
+학습한 선형 분류기를 나중에 사용하려면 새 파일 경로를 지정합니다. 아래의 .venv는 이미 만든 가상환경 디렉터리입니다.
+
+    python -m model.train --head-output .venv/pii-head.safetensors
+
+분류기 파일에는 선형 가중치와 호환되는 인코더 리비전·BIO 태그 정보가 들어갑니다. 같은 경로의 기존 파일은 보존됩니다.
