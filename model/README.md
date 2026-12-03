@@ -13,3 +13,11 @@ KLUE-RoBERTa Base의 모델 리비전과 토크나이저는 model/encoder.py에 
     python -m model.train --head-output .venv/pii-head.safetensors
 
 분류기 파일에는 선형 가중치와 호환되는 인코더 리비전·BIO 태그 정보가 들어갑니다. 같은 경로의 기존 파일은 보존됩니다.
+
+## 문서의 탐지 구간 확인
+
+합성 문서를 입력하면 유형과 문자 위치를 JSON으로 출력합니다. 오프셋은 Python 문자열의 문자 위치이며 끝 위치는 구간에 포함되지 않습니다.
+
+    printf '담당자: 가람샘\n' | python -m model.predict --head .venv/pii-head.safetensors
+
+파일을 사용하려면 --input 경로를 지정합니다. 인코더의 토큰 한도를 넘는 문서는 더 짧게 나눠 입력합니다.
