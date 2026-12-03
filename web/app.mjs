@@ -9,7 +9,11 @@ const loadExample = document.querySelector('#load-example');
 const clearInput = document.querySelector('#clear-input');
 const sourceLength = document.querySelector('#source-length');
 const typeOptions = document.querySelector('#type-options');
+const copyResult = document.querySelector('#copy-result');
+const outputFeedback = document.querySelector('#output-feedback');
 const numberFormat = new Intl.NumberFormat('ko-KR');
+
+let maskedText = null;
 
 const example = `프로젝트 제안요청서 (합성 예시)
 
@@ -24,9 +28,16 @@ function selectedTypes() {
   return Array.from(typeOptions.querySelectorAll('input:checked'), (option) => option.value);
 }
 
+function updateOutput(text) {
+  maskedText = text;
+  copyResult.disabled = text === null;
+  outputFeedback.textContent = '';
+}
+
 function renderMasking() {
   const types = selectedTypes();
   const { segments, counts } = maskDocument(source.value, { types });
+  updateOutput(segments.map((segment) => segment.text).join(''));
   const total = Object.values(counts).reduce((sum, count) => sum + count, 0);
 
   result.replaceChildren(...segments.map(({ text, type }) => {
@@ -54,6 +65,7 @@ function updateEditor() {
 
 function resetPreview() {
   updateEditor();
+  updateOutput(null);
   const hasText = source.value.trim().length > 0;
   const hasTypes = selectedTypes().length > 0;
   const placeholder = document.createElement('p');
@@ -85,6 +97,18 @@ clearInput.addEventListener('click', () => {
   source.value = '';
   resetPreview();
   source.focus();
+});
+copyResult.addEventListener('click', async () => {
+  const text = maskedText;
+  if (text === null) return;
+  let feedback;
+  try {
+    await navigator.clipboard.writeText(text);
+    feedback = '결과를 복사했습니다.';
+  } catch {
+    feedback = '복사할 수 없습니다. 결과를 선택해 직접 복사하세요.';
+  }
+  if (maskedText === text) outputFeedback.textContent = feedback;
 });
 loadExample.disabled = false;
 

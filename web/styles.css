@@ -197,8 +197,13 @@ mark {
   border-top: 1px solid var(--line);
 }
 
-.input-actions {
+.input-actions,
+.output-actions {
   display: grid;
+}
+
+#output-feedback:empty {
+  display: none;
 }
 
 .source-length {
