@@ -10,7 +10,7 @@ export const labels = {
   RRN: '주민등록번호',
 };
 
-export function maskDocument(text, { types = Object.keys(labels) } = {}) {
+export function maskDocument(text, { types = Object.keys(labels), format = 'tags' } = {}) {
   const matches = rules.filter(({ type }) => types.includes(type)).flatMap(({ type, pattern }) =>
     Array.from(text.matchAll(pattern), (match) => {
       const name = type === 'PERSON' ? match[2] : null;
@@ -29,7 +29,12 @@ export function maskDocument(text, { types = Object.keys(labels) } = {}) {
 
     segments.push({ text: text.slice(cursor, start) });
     counts[type] += 1;
-    segments.push({ type, text: `[${type}_${counts[type]}]` });
+    if (format === 'blocks') {
+      const block = text.slice(start, end).replace(/[^\s]/gu, '█');
+      segments.push({ type, text: block });
+    } else {
+      segments.push({ type, text: `[${type}_${counts[type]}]` });
+    }
     cursor = end;
   }
 

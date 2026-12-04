@@ -46,6 +46,13 @@
             <label><input type="checkbox" value="PHONE" checked> 전화번호</label>
             <label><input type="checkbox" value="RRN" checked> 주민등록번호</label>
           </fieldset>
+          <label class="format-option" for="mask-format">
+            표시 방식
+            <select id="mask-format" disabled>
+              <option value="tags">유형 태그</option>
+              <option value="blocks">블록</option>
+            </select>
+          </label>
           <div class="editor-buttons">
             <button class="button button-secondary" type="button" id="load-example" disabled>합성 예시 불러오기</button>
             <button class="button button-secondary" type="button" id="clear-input" disabled>지우기</button>
@@ -57,7 +64,7 @@
       <section class="panel output-panel" aria-labelledby="result-title">
         <div class="panel-heading">
           <h2 id="result-title">마스킹 결과</h2>
-          <p>감지한 구간을 유형별 태그로 표시합니다.</p>
+          <p>감지한 구간을 선택한 방식으로 가립니다.</p>
         </div>
         <div class="document" id="masked-document">
           <p class="empty-state">마스킹 결과가 여기에 표시됩니다.</p>

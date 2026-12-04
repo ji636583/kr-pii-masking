@@ -9,6 +9,7 @@ const loadExample = document.querySelector('#load-example');
 const clearInput = document.querySelector('#clear-input');
 const sourceLength = document.querySelector('#source-length');
 const typeOptions = document.querySelector('#type-options');
+const maskFormat = document.querySelector('#mask-format');
 const copyResult = document.querySelector('#copy-result');
 const outputFeedback = document.querySelector('#output-feedback');
 const numberFormat = new Intl.NumberFormat('ko-KR');
@@ -36,7 +37,7 @@ function updateOutput(text) {
 
 function renderMasking() {
   const types = selectedTypes();
-  const { segments, counts } = maskDocument(source.value, { types });
+  const { segments, counts } = maskDocument(source.value, { types, format: maskFormat.value });
   updateOutput(segments.map((segment) => segment.text).join(''));
   const total = Object.values(counts).reduce((sum, count) => sum + count, 0);
 
@@ -92,6 +93,8 @@ function showExample() {
 source.addEventListener('input', resetPreview);
 typeOptions.addEventListener('change', resetPreview);
 typeOptions.disabled = false;
+maskFormat.addEventListener('change', resetPreview);
+maskFormat.disabled = false;
 loadExample.addEventListener('click', showExample);
 clearInput.addEventListener('click', () => {
   source.value = '';
