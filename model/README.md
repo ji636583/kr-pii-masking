@@ -21,3 +21,5 @@ KLUE-RoBERTa Base의 모델 리비전과 토크나이저는 model/encoder.py에 
     printf '담당자: 가람샘\n' | python -m model.predict --head .venv/pii-head.safetensors
 
 파일을 사용하려면 --input 경로를 지정합니다. 인코더의 토큰 한도를 넘는 문서는 더 짧게 나눠 입력합니다.
+
+탐지된 위치를 실제로 가려 보려면 --mask를 추가합니다. 감지한 구간을 [PERSON_1] 같은 태그로 바꾸고 나머지 문자는 보존합니다. 감지에서 빠진 내용은 결과에 남을 수 있으므로 합성 문서로 확인합니다.
