@@ -23,3 +23,9 @@ KLUE-RoBERTa Base의 모델 리비전과 토크나이저는 model/encoder.py에 
 파일을 사용하려면 --input 경로를 지정합니다. 인코더의 토큰 한도를 넘는 문서는 더 짧게 나눠 입력합니다.
 
 탐지된 위치를 실제로 가려 보려면 --mask를 추가합니다. 감지한 구간을 [PERSON_1] 같은 태그로 바꾸고 나머지 문자는 보존합니다. 감지에서 빠진 내용은 결과에 남을 수 있으므로 합성 문서로 확인합니다.
+
+## 저장한 분류기 평가
+
+    python -m model.evaluate_head --head .venv/pii-head.safetensors --split test
+
+기본 테스트 세트는 합성 문서 80건입니다. --split validation으로 검증 세트 48건을 선택할 수 있습니다. 결과에는 분할 해시, 유형별 정확 스팬 점수, 미마스킹·과마스킹 문자 수와 음성 대조군 집계가 포함됩니다.
