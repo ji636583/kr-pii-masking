@@ -11,6 +11,7 @@ const sourceLength = document.querySelector('#source-length');
 const typeOptions = document.querySelector('#type-options');
 const maskFormat = document.querySelector('#mask-format');
 const copyResult = document.querySelector('#copy-result');
+const downloadResult = document.querySelector('#download-result');
 const outputFeedback = document.querySelector('#output-feedback');
 const numberFormat = new Intl.NumberFormat('ko-KR');
 
@@ -32,6 +33,7 @@ function selectedTypes() {
 function updateOutput(text) {
   maskedText = text;
   copyResult.disabled = text === null;
+  downloadResult.disabled = text === null;
   outputFeedback.textContent = '';
 }
 
@@ -112,6 +114,20 @@ copyResult.addEventListener('click', async () => {
     feedback = '복사할 수 없습니다. 결과를 선택해 직접 복사하세요.';
   }
   if (maskedText === text) outputFeedback.textContent = feedback;
+});
+downloadResult.addEventListener('click', () => {
+  if (maskedText === null) return;
+
+  const url = URL.createObjectURL(new Blob([maskedText], { type: 'text/plain;charset=utf-8' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'masked-document.txt';
+  link.hidden = true;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  outputFeedback.textContent = '텍스트 파일 다운로드를 요청했습니다.';
 });
 loadExample.disabled = false;
 
